@@ -29,7 +29,7 @@ sequenceDiagram
   Mapper->>CheckpointHandler: memcpy'd & I/O submitted
   CheckpointHandler->>ContextManager: FlushContexts()
   ContextManager->>ContextIoManager: FlushContexts()
-  ContextIoManager->>ContextManager: SUCCESS
+  ContextIoManager->>ContextManager: memcpy'd & I/O submitted
   ContextManager->>CheckpointHandler: SUCCESS
   CheckpointHandler->>CheckpointManager: SUCCESS
   CheckpointManager->>CheckpointManager: SeqCtrl Unlock
