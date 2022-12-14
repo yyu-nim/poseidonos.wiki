@@ -7,9 +7,12 @@ sequenceDiagram
   participant EventScheduler
   participant CheckpointSubmission
   participant CheckpointManager
+  participant CheckpointCompletion
   participant CheckpointHandler
   participant Mapper
+  participant CheckpointMetaFlushCompleted
   participant ContextManager
+  participant ContextIoManager
 
   JournalWriter->>LogWriteHandler: AddLog()
   Note left of JournalWriter: Submitted user I/O
@@ -25,5 +28,12 @@ sequenceDiagram
   CheckpointHandler->>Mapper: FlushDirtyMpages()
   Mapper->>CheckpointHandler: memcpy'd & I/O submitted
   CheckpointHandler->>ContextManager: FlushContexts()
+  ContextManager->>ContextIoManager: FlushContexts()
+  ContextIoManager-->>ContextIoManager: _FlushCompleted()
+  ContextIoManager->>EventScheduler: CheckpointMetaFlushCompleted
+  EventScheduler-->>CheckpointMetaFlushCompleted: Execute()
+  CheckpointMetaFlushCompleted->>CheckpointHandler: FlushCompleted()
+  CheckpointHandler->>CheckpointHandler: _TryToComplete()
+  CheckpointHandler->>EventScheduler: CheckpointCompletion
   CheckpointManager->>CheckpointManager: SeqCtrl Unlock
 ```
