@@ -4,6 +4,9 @@ sequenceDiagram
   participant LogWriteHandler
   participant BufferOffsetAllocator
   participant LogGroupReleaser
+  participant LogGroupResetCompletedEvent
+  participant LogGroupFooterWriteEvent
+  participant ResetLogGroup
   participant EventScheduler
   participant CheckpointSubmission
   participant CheckpointManager
@@ -41,4 +44,9 @@ sequenceDiagram
   CheckpointHandler->>EventScheduler: CheckpointCompletion
   EventScheduler-->>CheckpointCompletion: Execute()
   CheckpointCompletion->>CheckpointManager: CheckpointCompleted()
+  CheckpointManager->>EventScheduler: ResetLogGroup
+  EventScheduler-->>ResetLogGroup: Execute()
+  ResetLogGroup->>LogGroupFooterWriteEvent: Execute()
+  LogGroupFooterWriteEvent-->>LogGroupResetCompletedEvent: Execute()
+  LogGroupResetCompletedEvent->>LogGroupReleaser: LogGroupResetCompleted()
 ```
