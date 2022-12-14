@@ -1,13 +1,14 @@
 ```mermaid
 sequenceDiagram
-    participant Alice
-    participant Bob
-    Alice->>John: Hello John, how are you?
-    loop Healthcheck
-        John->>John: Fight against hypochondria
-    end
-    Note right of John: Rational thoughts <br/>prevail!
-    John-->>Alice: Great!
-    John->>Bob: How about you?
-    Bob-->>John: Jolly good!
+  participant JournalWriter
+  participant LogWriteHandler
+  participant BufferOffsetAllocator
+  participant CheckpointManager
+  participant CheckpointHandler
+  participant WriteSubmission
+  participant User
+  JournalWriter->>LogWriteHandler: AddLog()
+  Note left of JournalWriter: Submitted user I/O
+  LogWriteHandler->>BufferOffsetAllocator: AllocateBuffer()
+  BufferOffsetAllocator->>BufferOffsetAllocator: _TryToSetFull()
 ```
