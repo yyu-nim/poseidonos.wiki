@@ -29,6 +29,10 @@ sequenceDiagram
   Mapper->>CheckpointHandler: memcpy'd & I/O submitted
   CheckpointHandler->>ContextManager: FlushContexts()
   ContextManager->>ContextIoManager: FlushContexts()
+  ContextIoManager->>ContextManager: SUCCESS
+  ContextManager->>CheckpointHandler: SUCCESS
+  CheckpointHandler->>CheckpointManager: SUCCESS
+  CheckpointManager->>CheckpointManager: SeqCtrl Unlock
   ContextIoManager-->>ContextIoManager: _FlushCompleted()
   ContextIoManager->>EventScheduler: CheckpointMetaFlushCompleted
   EventScheduler-->>CheckpointMetaFlushCompleted: Execute()
@@ -37,5 +41,4 @@ sequenceDiagram
   CheckpointHandler->>EventScheduler: CheckpointCompletion
   EventScheduler-->>CheckpointCompletion: Execute()
   CheckpointCompletion->>CheckpointManager: CheckpointCompleted()
-  CheckpointManager->>CheckpointManager: SeqCtrl Unlock
 ```
