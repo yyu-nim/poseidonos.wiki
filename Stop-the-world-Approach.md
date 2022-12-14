@@ -35,5 +35,7 @@ sequenceDiagram
   CheckpointMetaFlushCompleted->>CheckpointHandler: FlushCompleted()
   CheckpointHandler->>CheckpointHandler: _TryToComplete()
   CheckpointHandler->>EventScheduler: CheckpointCompletion
+  EventScheduler-->>CheckpointCompletion: Execute()
+  CheckpointCompletion->>CheckpointManager: CheckpointCompleted()
   CheckpointManager->>CheckpointManager: SeqCtrl Unlock
 ```
