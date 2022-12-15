@@ -1,6 +1,8 @@
 ```mermaid
 sequenceDiagram
   participant JournalWriter
+  participant VSAMapManager
+  participant BlockMapUpdate
   participant LogWriteHandler
   participant MapUpdateLogWriteContext
   participant LogBufferIoContext
@@ -29,12 +31,15 @@ sequenceDiagram
   BufferOffsetAllocator->>LogGroupReleaser: MarkLogGroupFull()
   LogGroupReleaser->>LogGroupReleaser: _TriggerCheckpoint()
   LogGroupReleaser->>EventScheduler: CheckpointSubmission
+  BufferOffsetAllocator->>LogWriteHandler: allocated offset
   LogWriteHandler->>JournalLogBuffer: WriteLog()
   JournalLogBuffer->>MetaFsFileIntf: AsyncIO()
   MetaFsFileIntf-->>LogWriteHandler: LogWriteDone() by AsyncMetaFileIoCtx
   LogWriteHandler->>MapUpdateLogWriteContext: IoDone()
   MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Lock
   MapUpdateLogWriteContext->>LogBufferIoContext: IoDone()
+  LogBufferIoContext->>BlockMapUpdate: Execute()
+  BlockMapUpdate->>VSAMapManager: SetVSAs()
   MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Unlock
 
   EventScheduler-->>CheckpointSubmission: Execute()
