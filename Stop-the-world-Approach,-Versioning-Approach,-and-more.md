@@ -60,7 +60,9 @@ sequenceDiagram
   Mapper->>CheckpointHandler: memcpy'd & I/O submitted
   CheckpointHandler->>ContextManager: FlushContexts()
   ContextManager->>ContextIoManager: FlushContexts()
-  ContextIoManager->>ContextManager: memcpy'd & I/O submitted
+  ContextIoManager->>ContextIoManager: SegmentCtx submitted
+  ContextIoManager->>ContextIoManager: AllocatorCtx submitted
+  ContextIoManager->>ContextManager: SUCCESS
   ContextManager->>CheckpointHandler: SUCCESS
   CheckpointHandler->>CheckpointManager: SUCCESS
   CheckpointManager->>CallbackSequenceController: Unlock()
