@@ -2,6 +2,10 @@
 sequenceDiagram
   participant JournalWriter
   participant LogWriteHandler
+  participant MapUpdateLogWriteContext
+  participant LogBufferIoContext
+  participant JournalLogBuffer
+  participant MetaFsFileIntf
   participant BufferOffsetAllocator
   participant DirtyMapManager
   participant LogGroupReleaser
@@ -25,6 +29,14 @@ sequenceDiagram
   BufferOffsetAllocator->>LogGroupReleaser: MarkLogGroupFull()
   LogGroupReleaser->>LogGroupReleaser: _TriggerCheckpoint()
   LogGroupReleaser->>EventScheduler: CheckpointSubmission
+  LogWriteHandler->>JournalLogBuffer: WriteLog()
+  JournalLogBuffer->>MetaFsFileIntf: AsyncIO()
+  MetaFsFileIntf-->>LogWriteHandler: LogWriteDone() by AsyncMetaFileIoCtx
+  LogWriteHandler->>MapUpdateLogWriteContext: IoDone()
+  MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Lock
+  MapUpdateLogWriteContext->>LogBufferIoContext: IoDone()
+  MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Unlock
+
   EventScheduler-->>CheckpointSubmission: Execute()
   CheckpointSubmission->>CheckpointManager: RequestCheckpoint()
   CheckpointManager->>CheckpointManager: SeqCtrl Lock
