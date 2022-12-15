@@ -19,6 +19,7 @@ sequenceDiagram
   participant LogGroupFooterWriteEvent
   participant ResetLogGroup
   participant EventScheduler
+  participant CallbackSequenceController
   participant CheckpointSubmission
   participant CheckpointManager
   participant CheckpointCompletion
@@ -42,18 +43,18 @@ sequenceDiagram
   JournalLogBuffer->>MetaFsFileIntf: AsyncIO()
   MetaFsFileIntf-->>LogWriteHandler: LogWriteDone() by AsyncMetaFileIoCtx
   LogWriteHandler->>MapUpdateLogWriteContext: IoDone()
-  MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Lock
+  MapUpdateLogWriteContext->>CallbackSequenceController: Lock()
   MapUpdateLogWriteContext->>LogBufferIoContext: IoDone()
   LogBufferIoContext->>BlockMapUpdate: Execute()
   BlockMapUpdate->>VSAMapManager: SetVSAs()
   BlockMapUpdate->>Stripe: UpdateReverseMapEntry()
   BlockMapUpdate->>SegmentCtx: InvalidateBlocksWithGroupId() 1..N times
   BlockMapUpdate->>SegmentCtx: ValidateBlocksWithGroupId()
-  MapUpdateLogWriteContext->>MapUpdateLogWriteContext: SeqCtrl Unlock
+  MapUpdateLogWriteContext->>CallbackSequenceController: Unlock()
 
   EventScheduler-->>CheckpointSubmission: Execute()
   CheckpointSubmission->>CheckpointManager: RequestCheckpoint()
-  CheckpointManager->>CheckpointManager: SeqCtrl Lock
+  CheckpointManager->>CallbackSequenceController: Lock()
   CheckpointManager->>CheckpointHandler: Start()
   CheckpointHandler->>Mapper: FlushDirtyMpages()
   Mapper->>CheckpointHandler: memcpy'd & I/O submitted
@@ -62,7 +63,7 @@ sequenceDiagram
   ContextIoManager->>ContextManager: memcpy'd & I/O submitted
   ContextManager->>CheckpointHandler: SUCCESS
   CheckpointHandler->>CheckpointManager: SUCCESS
-  CheckpointManager->>CheckpointManager: SeqCtrl Unlock
+  CheckpointManager->>CallbackSequenceController: Unlock()
   ContextIoManager-->>ContextIoManager: _FlushCompleted()
   ContextIoManager->>EventScheduler: CheckpointMetaFlushCompleted
   EventScheduler-->>CheckpointMetaFlushCompleted: Execute()
