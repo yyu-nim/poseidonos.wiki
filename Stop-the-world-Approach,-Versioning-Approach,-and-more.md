@@ -3,6 +3,7 @@ sequenceDiagram
   participant JournalWriter
   participant LogWriteHandler
   participant BufferOffsetAllocator
+  participant DirtyMapManager
   participant LogGroupReleaser
   participant LogGroupResetCompletedEvent
   participant LogGroupFooterWriteEvent
@@ -49,4 +50,7 @@ sequenceDiagram
   ResetLogGroup->>LogGroupFooterWriteEvent: Execute()
   LogGroupFooterWriteEvent-->>LogGroupResetCompletedEvent: Execute()
   LogGroupResetCompletedEvent->>LogGroupReleaser: LogGroupResetCompleted()
+  LogGroupReleaser->>DirtyMapManager: LogFilled()
+  LogGroupReleaser->>BufferOffsetAllocator: LogFilled()
+  LogGroupReleaser->>LogWriteHandler: LogFilled()
 ```
