@@ -72,5 +72,17 @@ sequenceDiagram
   IOPath->>Meta: IBlockAllocator::Unlock(volumeId) -> bool
   Note left of Meta: called by WriteSubmission
 
+  IOPath->>Meta: IContextManager::FlushContexts(Event, sync, logGroupId) -> int
+  Note left of Meta: called by FlushCommandHandler
 
+  SRM->>Meta: IContextManager::AllocateGCVictimSegment() -> SegmentId
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: IContextManager::AllocateRebuildTargetSegment() -> SegmentId
+  Note right of Meta: called by SegmentBasedRebuild
+
+  SRM->Meta: IContextManager::ReleaseRebuildSegment(SegmentId) -> int
+  Note right of Meta: called by SegmentBasedRebuild
+
+  
 ```
