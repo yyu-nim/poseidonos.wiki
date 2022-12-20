@@ -29,4 +29,15 @@ sequenceDiagram
 
   SRM->>Meta: IStripeMap::GetLSA(vsid) -> StripeAddr
   Note right of Meta: called by VictimStripe
+
+  IOPath->>Meta: IStripeMap::GetLSAandReferLsid(vsid) -> LsidRefResult
+  Note left of Meta: called by Translator
+
+  IOPath->>Meta: IStripeMap::GetRandomLsid(vsid) -> StripeId
+  Note left of Meta: called by Translator
+
+  IOPath->>Meta: IStripeMap::IsInUserDataArea(entry) -> bool
+  Note left of Meta: called by FlushCompletion, Translator
+
+  
 ```
