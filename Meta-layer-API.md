@@ -134,6 +134,7 @@ sequenceDiagram
   IOPath->>Meta: IWBStripeAllocator::DereferLsidCnt(StripeAddr, blockCount)
   Note left of Meta: called by ReadCompletion, ReadCompletionForPartialWrite
 
-
+  IOPath->>Meta: IWBStripeAllocator::FlushAllPendingStripesInVolume(volumeId, flushIo) -> int
+  Note left of Meta: called by FlushCommandHandler
 
 ```
