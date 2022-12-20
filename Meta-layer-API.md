@@ -102,4 +102,24 @@ sequenceDiagram
   SRM->>Meta: SegmentCtx::MoveToFreeState(SegmentId)
   Note right of Meta: called by Copier
 
+  SRM->>Meta: SegmentCtx::GetVictimSegmentCount() -> int
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: SegmentCtx::GetNumOfFreeSegment() -> int
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: IContextManager::GetGcCtx() -> GcCtx
+  Note right of Meta: called by ArrayInfoCommand, CommandProcessor, Copier
+
+  SRM->>Meta: GcCtx::GetCurrentGcMode() -> GcMode
+  SRM->>Meta: GcCtx::GetUrgentThreshold() -> int
+  SRM->>Meta: GcCtx::GetNormalGcThreshold() -> int
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: IContextManager::GetSegmentContextUpdaterPtr() -> ISegmentCtx
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: SegmentContextUpdater::ResetInfos(SegmentId)
+  
+
 ```
