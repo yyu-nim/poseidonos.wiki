@@ -51,4 +51,26 @@ sequenceDiagram
   IOPath->>Meta: IMapFlush::FlushDirtyMpages(mapId, Event) -> int
   Note left of Meta: called by FlushCommandHandler, 
   
+  IOPath->>Meta: IBlockAllocator::AllocateWriteBufferBlks(volumeId, numBlks) -> (VirtualBlks, StripeId)
+  Note left of Meta: called by WriteSubmission
+
+  SRM->>Meta: IBlockAllocator::AllocateGcDestStripe(volumeId) -> Stripe
+  Note right of Meta: called by GcFlushSubmission
+
+  IOPath->>Meta: IBlockAllocator::IsProhibitedUserBlkAlloc() -> bool
+  Note left of Meta: called by WriteSubmission
+
+  IOPath->>Meta: IBlockAllocator::BlockAllocating(volumeId) -> bool
+  Note left of Meta: called by FlushCommandHandler
+
+  IOPath->>Meta: IBlockAllocator::UnblockAllocating(volumeId) 
+  Note left of Meta: called by FlushCommandHandler
+
+  IOPath->>Meta: IBlockAllocator::TryRdLock(volumeId) -> bool
+  Note left of Meta: called by WriteSubmission
+
+  IOPath->>Meta: IBlockAllocator::Unlock(volumeId) -> bool
+  Note left of Meta: called by WriteSubmission
+
+
 ```
