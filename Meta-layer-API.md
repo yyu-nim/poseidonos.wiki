@@ -137,4 +137,36 @@ sequenceDiagram
   IOPath->>Meta: IWBStripeAllocator::FlushAllPendingStripesInVolume(volumeId, flushIo) -> int
   Note left of Meta: called by FlushCommandHandler
 
+  SRM->>Meta: Stripe::UpdateReverseMapEntry(offset, rba, volumeId)
+  Note right of Meta: called by GcFlushSubmission
+
+  SRM->>Meta: Stripe::GetReverseMapEntry(offset) -> (BlkAddr, int)
+  Note right of Meta: called by GcFlushSubmission, GcMapUpdateCompletion, GcMapUpdateRequest
+
+  SRM->>Meta: Stripe::Flush(Event) -> int
+  Note right of Meta: called by GcFlushCompletion
+
+  IOPath->>Meta: Stripe::Flush(Event) -> int
+  Note left of Meta: called by WriteCompletion
+
+  SRM->>Meta: Stripe::UpdateVictimVsa(offset, vsa) 
+  Note right of Meta: called by GcFlushSubmission
+
+  SRM->>Meta: Stripe::GetVictimVsa(offset) -> VirtualBlkAddr
+  Note right of Meta: called by GcMapUpdateRequest
+
+  IOPath->>Meta: Stripe::SetFinished()
+  Note left of Meta: called by StripePutEvent
+
+  IOPath->>Meta: Stripe::DecreseBlksRemaining(amount) -> int
+  Note left of Meta: called by WriteCompletion
+
+  IOPath->>Meta: Stripe::IsOkToFree() -> bool
+  Note left of Meta: called by StripePutEvent
+
+  IOPath->>Meta: Stripe::IsActiveFlushTarget() -> bool
+  Note left of Meta: called by WriteCompletion
+
+  
+  
 ```
