@@ -81,8 +81,25 @@ sequenceDiagram
   SRM->>Meta: IContextManager::AllocateRebuildTargetSegment() -> SegmentId
   Note right of Meta: called by SegmentBasedRebuild
 
-  SRM->Meta: IContextManager::ReleaseRebuildSegment(SegmentId) -> int
+  SRM->>Meta: IContextManager::ReleaseRebuildSegment(SegmentId) -> int
   Note right of Meta: called by SegmentBasedRebuild
 
+  SRM->>Meta: IContextManager::GetRebuildTargetSegmentCount() -> int
+  Note right of Meta: called by SegmentBasedRebuild
+
+  SRM->>Meta: IContextManager::GetGcThreshold(GcMode) -> int
+  Note right of Meta: called by FlowControl, LinearDistributer, StateDistributer, TokenDistributer
   
+  SRM->>Meta: IContextManager::GetSegmentCtx() -> SegmentCtx
+  Note right of Meta: called by Copier, FlowControl
+
+  SRM->>Meta: SegmentCtx::GetVictimSegmentList() -> set<SegmentId>
+  Note right of Meta: called by Copier
+
+  SRM->>Meta: SegmentCtx::GetValidBlockCount(SegmentId) -> int
+  Note right of Meta: called by Copier 
+
+  SRM->>Meta: SegmentCtx::MoveToFreeState(SegmentId)
+  Note right of Meta: called by Copier
+
 ```
