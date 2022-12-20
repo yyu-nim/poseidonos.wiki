@@ -3,13 +3,13 @@ sequenceDiagram
   participant IOPath
   participant Meta
   participant SRM
-  IOPath->>Meta: IMetaUpdater::UpdateBlockMap(volumeIo, callback) -> int
+  IOPath->>Meta: IMetaUpdater::UpdateBlockMap(VolumeIo, Callback) -> int
   Note left of Meta: called by BlockMapUpdateRequest
 
-  IOPath->>Meta: IMetaUpdater::UpdateStripeMap(stripe, callback) -> int
+  IOPath->>Meta: IMetaUpdater::UpdateStripeMap(Stripe, Callback) -> int
   Note left of Meta: called by StripeMapUpdateRequest
 
-  SRM->>Meta: IMetaUpdater::UpdateGcMap(stripe, mapUpdateInfoList, invalidSegCnt, callback) -> int
+  SRM->>Meta: IMetaUpdater::UpdateGcMap(Stripe, mapUpdateInfoList, invalidSegCnt, Callback) -> int
   Note right of Meta: called by GcMapUpdateRequest
 
   IOPath->>Meta: IVSAMap::GetVSAs(volumeId, startRba, numBlks, vsaArray) -> int
@@ -36,12 +36,19 @@ sequenceDiagram
   IOPath->>Meta: IStripeMap::GetRandomLsid(vsid) -> StripeId
   Note left of Meta: called by Translator
 
-  IOPath->>Meta: IStripeMap::IsInUserDataArea(entry) -> bool
+  IOPath->>Meta: IStripeMap::IsInUserDataArea(StripeAddr) -> bool
   Note left of Meta: called by FlushCompletion, Translator
 
-  IOPath->>Meta: IStripeMap::IsInWriteBufferArea(entry) -> bool
+  IOPath->>Meta: IStripeMap::IsInWriteBufferArea(StripeAddr) -> bool
   Note left of Meta: called by StripeMapUpdateRequest
 
-  
+  SRM->>Meta: IReverseMap::Load(ReverseMapPack, Event) -> int
+  Note right of Meta: called by VictimStripe
+
+  SRM->>Meta: IReverseMap::AllocReverseMapPack(StripeId, StripeId) -> ReverseMapPack
+  Note right of Meta: called by VictimStripe
+
+  IOPath->>Meta: IMapFlush::FlushDirtyMpages(mapId, Event) -> int
+  Note left of Meta: called by FlushCommandHandler, 
   
 ```
