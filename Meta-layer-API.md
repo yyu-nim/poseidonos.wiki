@@ -39,5 +39,9 @@ sequenceDiagram
   IOPath->>Meta: IStripeMap::IsInUserDataArea(entry) -> bool
   Note left of Meta: called by FlushCompletion, Translator
 
+  IOPath->>Meta: IStripeMap::IsInWriteBufferArea(entry) -> bool
+  Note left of Meta: called by StripeMapUpdateRequest
+
+  
   
 ```
