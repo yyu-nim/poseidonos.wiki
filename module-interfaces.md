@@ -4,9 +4,29 @@ sequenceDiagram
   participant Meta
   participant SRM
   IOPath->>Meta: IMetaUpdater::UpdateBlockMap(volumeIo, callback) -> int
+  Note left of Meta: called by BlockMapUpdateRequest
+
   IOPath->>Meta: IMetaUpdater::UpdateStripeMap(stripe, callback) -> int
+  Note left of Meta: called by StripeMapUpdateRequest
+
   SRM->>Meta: IMetaUpdater::UpdateGcMap(stripe, mapUpdateInfoList, invalidSegCnt, callback) -> int
+  Note right of Meta: called by GcMapUpdateRequest
+
   IOPath->>Meta: IVSAMap::GetVSAs(volumeId, startRba, numBlks, vsaArray) -> int
+  Note left of Meta: called by Translator, VsaRangeMaker
+
   SRM->>Meta: IVSAMap::GetVSAInternal(volumeId, rba, caller) -> VirtualBlkAddr
+  Note right of Meta: called by VictimStripe, GcMapUpdateRequest
+
   IOPath->>Meta: IVSAMap::GetRandomVSA(rba) -> VirtualBlkAddr
+  Note left of Meta: called by Translator
+
+  IOPath->>Meta: IVSAMap::GetNumUsedBlks(volId) -> int
+  Note left of Meta: called by VolumeBase
+
+  IOPath->>Meta: IStripeMap::GetLSA(vsid) -> StripeAddr 
+  Note left of Meta: called by FlushCompletion, StripeMapUpdateRequest, Translator
+
+  SRM->>Meta: IStripeMap::GetLSA(vsid) -> StripeAddr
+  Note right of Meta: called by VictimStripe
 ```
