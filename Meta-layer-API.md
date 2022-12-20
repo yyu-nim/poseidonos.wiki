@@ -120,6 +120,20 @@ sequenceDiagram
   Note right of Meta: called by Copier
 
   SRM->>Meta: SegmentContextUpdater::ResetInfos(SegmentId)
-  
+  Note right of Meta: called by Copier
+
+  IOPath->>Meta: IWBStripeAllocator::FreeWBStripeId(StripeId)
+  Note left of Meta: called by StripePutEvent
+
+  IOPath->>Meta: IWBStripeAllocator::GetStripe(StripeId) -> Stripe
+  Note left of Meta: called by WriteCompletion
+
+  IOPath->>Meta: IWBStripeAllocator::ReferLsidCnt(StripeAddr) -> bool
+  Note left of Meta: called by Translator
+
+  IOPath->>Meta: IWBStripeAllocator::DereferLsidCnt(StripeAddr, blockCount)
+  Note left of Meta: called by ReadCompletion, ReadCompletionForPartialWrite
+
+
 
 ```
