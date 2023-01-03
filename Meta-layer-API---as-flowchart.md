@@ -184,6 +184,9 @@ flowchart TD
             Translator --> |GetLSA|StripeMapManager
             Translator --> |ReferLsidCnt|IWBStripeAllocator
             VsaRangeMaker --> |GetVSAs|Mapper          
+        WriteSubmission --> |Submit VolumeIo|IODispatcher
+        WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
+        WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
     end
     
     subgraph IOPath_FlushSubmission
@@ -191,14 +194,14 @@ flowchart TD
             StripeMapUpdateRequest --> |GetLSA|StripeMapManager      
     end
     
-    subgraph IOPath    
-        WriteSubmission --> |Submit VolumeIo|IODispatcher
-        WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
-        WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
-        StripePutEvent --> |FreeWBStripeId|IWBStripeAllocator
+    subgraph IOPath_WriteCompletion
         WriteCompletion --> |GetStripe|IWBStripeAllocator
         WriteCompletion --> |Flush|Stripe
-        WriteCompletion --> |DecreseBlksRemaining|Stripe
+        WriteCompletion --> |DecreseBlksRemaining|Stripe    
+    end
+    
+    subgraph IOPath_Remaining
+        StripePutEvent --> |FreeWBStripeId|IWBStripeAllocator
         ReadCompletion --> |DereferLsidCnt|IWBStripeAllocator
         ReadCompletionForPartialWrite --> |DereferLsidCnt|IWBStripeAllocator
         
@@ -218,3 +221,4 @@ flowchart TD
     SPDK --> SSD 
     SSD[(Database)]    
 ```
+
