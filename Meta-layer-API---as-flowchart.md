@@ -184,10 +184,10 @@ flowchart TD
             Translator --> |GetLSA|StripeMapManager
             Translator --> |ReferLsidCnt|IWBStripeAllocator
             VsaRangeMaker --> |GetVSAs|Mapper          
+    end
         WriteSubmission --> |Submit VolumeIo|IODispatcher
         WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
         WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
-    end
     
     subgraph IOPath_FlushSubmission
             StripeMapUpdateRequest --> |UpdateStripeMap|IMetaUpdater
@@ -221,4 +221,3 @@ flowchart TD
     SPDK --> SSD 
     SSD[(Database)]    
 ```
-
