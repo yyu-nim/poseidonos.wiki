@@ -177,16 +177,21 @@ flowchart TD
     IJournalWriter --> |CheckpointSubmission\nconditionally|EventScheduler
     EventScheduler -.-> |Execute\nCheckpointSubmission|CheckpointSubmission
     
-    subgraph IOPath
-    
-        subgraph WriteSubmission
+    subgraph IOPath_WriteSubmission
             BlockMapUpdateRequest --> |UpdateBlockMap|IMetaUpdater
             Translator --> |GetVSAs|Mapper
             Translator --> |GetRandomVSA|Mapper
             Translator --> |GetLSA|StripeMapManager
             Translator --> |ReferLsidCnt|IWBStripeAllocator
-            VsaRangeMaker --> |GetVSAs|Mapper      
-        end
+            VsaRangeMaker --> |GetVSAs|Mapper          
+    end
+    
+    subgraph IOPath_FlushSubmission
+            StripeMapUpdateRequest --> |UpdateStripeMap|IMetaUpdater
+            StripeMapUpdateRequest --> |GetLSA|StripeMapManager      
+    end
+    
+    subgraph IOPath    
         WriteSubmission --> |Submit VolumeIo|IODispatcher
         WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
         WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
@@ -196,10 +201,6 @@ flowchart TD
         WriteCompletion --> |DecreseBlksRemaining|Stripe
         ReadCompletion --> |DereferLsidCnt|IWBStripeAllocator
         ReadCompletionForPartialWrite --> |DereferLsidCnt|IWBStripeAllocator
-        subgraph FlushSubmission
-            StripeMapUpdateRequest --> |UpdateStripeMap|IMetaUpdater
-            StripeMapUpdateRequest --> |GetLSA|StripeMapManager  
-        end
         
         FlushCompletion --> |GetLSA|StripeMapManager
     
@@ -210,6 +211,8 @@ flowchart TD
         UnvmeSsd --> UnvmeDrv
         UnvmeDrv --> UnvmeCmd
     end
+    
+    
     
     UnvmeCmd --> |spdk_nvme_ns_cmd_*|SPDK
     SPDK --> SSD 
