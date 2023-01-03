@@ -185,9 +185,9 @@ flowchart TD
             Translator --> |ReferLsidCnt|IWBStripeAllocator
             VsaRangeMaker --> |GetVSAs|Mapper          
     end
-        WriteSubmission --> |Submit VolumeIo|IODispatcher
-        WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
-        WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
+        IOPath_WriteSubmission --> |Submit VolumeIo|IODispatcher
+        IOPath_WriteSubmission --> |AllocateWriteBufferBlks|BlockManager
+        IOPath_WriteSubmission --> |IsProhibitedUserBlkAlloc|BlockManager
     
     subgraph IOPath_FlushSubmission
             StripeMapUpdateRequest --> |UpdateStripeMap|IMetaUpdater
